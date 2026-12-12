@@ -828,6 +828,7 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
 
 .clock-arc {
   fill: none;
+  transition: stroke-dashoffset 0.18s linear;
   stroke: rgba(215, 181, 117, 0.72);
   stroke-width: 2.1;
   stroke-linecap: round;
@@ -840,6 +841,8 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
 }
 
 .clock-arc.is-urgent { stroke: #d45a4e; }
+.table-clock.is-urgent .clock-caption { color: rgba(212, 90, 78, 0.9); }
+.table-clock.is-urgent .clock-track { stroke: rgba(212, 90, 78, 0.3); }
 
 .clock-hand { transform-box: view-box; transform-origin: 60px 66px; transition: transform 0.12s linear; }
 .clock-hand line { stroke: rgba(241, 217, 167, 0.88); stroke-width: 1.6; stroke-linecap: round; }
@@ -2332,7 +2335,7 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
         <div class="rules-scroll">
           <section class="rules-block">
             <h3>一、目标</h3>
-            <p>双方各有一张十一栏计分纸。十一栏全部填完后，总和更高的一方获胜。总和相同则平局。总和不是可填栏目，而是当前已填栏目的合计，会以不同颜色实时显示在纸张下方。</p>
+            <p>双方各有一张十二栏计分纸。十二栏全部填完后，得分更高的一方获胜。得分相同则平局。得分不是可填栏目，而是当前已填栏目的合计，会以不同颜色实时显示在纸张下方；新增的【总和】才是可填栏目。</p>
           </section>
 
           <section class="rules-block">
@@ -2360,13 +2363,14 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
               <div><span>大顺子</span><p>五颗连续点数，得 30；6 与 1 连续</p></div>
               <div><span>4 条</span><p>至少四颗相同，得 20</p></div>
               <div><span>5 条</span><p>五颗全部相同，得 30</p></div>
-              <div><span>总和</span><p>当前已填栏目的合计，用不同颜色标出，不可选择</p></div>
+              <div><span>总和</span><p>五颗骰子点数相加，最高 30</p></div>
+              <div><span>得分</span><p>当前已填栏目的合计，用不同颜色标出，不可选择</p></div>
             </div>
           </section>
 
           <section class="rules-block">
             <h3>四、先后与回合</h3>
-            <p>开局投币决定先后。硬币 A 面为 A 先手，B 面为 B 先手。每方每回合行动一次，双方各填满十一栏后结算。桌上计时器只有一个指针，一圈代表 60 秒；固定阶段 30 秒，暗调阶段 60 秒，计分阶段 30 秒。</p>
+            <p>开局投币决定先后。硬币 A 面为 A 先手，B 面为 B 先手。每方每回合行动一次，双方各填满十二栏后结算。桌上计时器只有一个指针，一圈代表 60 秒；固定阶段 30 秒，暗调阶段 60 秒，计分阶段 30 秒。</p>
           </section>
 
           <section class="rules-block rules-block--note">
@@ -2392,7 +2396,7 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
         <span class="hud-score" id="hudOppScore">0</span>
       </div>
       <div class="hud-center">
-        <span class="hud-round" id="hudRound">第 1 / 11 回合</span>
+        <span class="hud-round" id="hudRound">第 1 / 12 回合</span>
         <span class="hud-phase" id="hudPhase">等待开局</span>
       </div>
       <div class="hud-player hud-player--you">
@@ -2446,14 +2450,14 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
           </g>
           <path class="clock-feet" d="M38 114 L32 124 M82 114 L88 124" fill="none"></path>
         </svg>
-        <span class="clock-caption">TURN CLOCK</span>
+        <span class="clock-caption" id="clockPhase">回合计时</span>
       </div>
 
       <button class="mini-paper mini-paper--opponent" id="miniPaper1" type="button" aria-label="查看B计分表">
         <span class="mini-paper-pin"></span>
         <span class="mini-paper-title" id="miniOppTitle">B</span>
         <span class="mini-paper-list" id="miniOppList"></span>
-        <span class="mini-paper-total"><em>总和</em><b id="miniOppTotal">0</b></span>
+        <span class="mini-paper-total"><em>得分</em><b id="miniOppTotal">0</b></span>
         <span class="mini-paper-badge">表</span>
       </button>
 
@@ -2461,7 +2465,7 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
         <span class="mini-paper-pin"></span>
         <span class="mini-paper-title" id="miniPlayerTitle">A</span>
         <span class="mini-paper-list" id="miniPlayerList"></span>
-        <span class="mini-paper-total"><em>总和</em><b id="miniPlayerTotal">0</b></span>
+        <span class="mini-paper-total"><em>得分</em><b id="miniPlayerTotal">0</b></span>
         <span class="mini-paper-badge">表</span>
       </button>
 
@@ -2482,7 +2486,7 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
 
     <footer class="game-footer">
       <button class="ghost-btn ghost-btn--small" id="btnQuit" type="button">退出对局</button>
-      <div class="footer-turn" id="footerTurn">第 1 / 11 回合</div>
+      <div class="footer-turn" id="footerTurn">第 1 / 12 回合</div>
       <div class="footer-hint" id="footerHint">点击纸张查看计分表</div>
     </footer>
   </section>
@@ -2543,7 +2547,7 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
         <div class="mini-clock" id="paperTimer"><span>30</span><em>s</em></div>
       </div>
       <div class="paper-totalbar">
-        <span>当前总和</span>
+        <span>当前得分</span>
         <strong id="paperTotal">0</strong>
         <span class="paper-preview" id="paperPreview"></span>
       </div>
@@ -2613,7 +2617,8 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
     { key: 'smallStraight', label: '小顺子', name: '小顺子', kind: 'fixed', value: 20 },
     { key: 'largeStraight', label: '大顺子', name: '大顺子', kind: 'fixed', value: 30 },
     { key: 'four', label: '4条', name: '4条', kind: 'fixed', value: 20 },
-    { key: 'five', label: '5条', name: '5条', kind: 'fixed', value: 30 }
+    { key: 'five', label: '5条', name: '5条', kind: 'fixed', value: 30 },
+    { key: 'total', label: '总和', name: '总和', kind: 'sum' }
   ];
 
   const CATEGORY_BY_KEY = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
@@ -2629,7 +2634,8 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
     smallStraight: '小顺子栏：最终骰面中能找出四颗连续点数时，得 20 分；6 与 1 视为连续。',
     largeStraight: '大顺子栏：最终骰面为五颗连续点数时，得 30 分；6 与 1 视为连续。',
     four: '4条栏：最终骰面中至少有四颗相同点数时，得 20 分。',
-    five: '5条栏：最终骰面五颗点数全部相同时，得 30 分。'
+    five: '5条栏：最终骰面五颗点数全部相同时，得 30 分。',
+    total: '总和栏：得分为最终五颗骰子的点数总和。'
   };
 
   function emptyCard() {
@@ -2683,6 +2689,7 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
     if (!dice || dice.length !== 5) return 0;
     const cat = CATEGORY_BY_KEY[key];
     if (!cat) return 0;
+    if (key === 'total') return dice.reduce((sum, d) => sum + d, 0);
     if (cat.kind === 'number') return dice.filter(d => d === cat.face).length * cat.face;
     const counts = countsOf(dice);
     const max = Math.max(...Object.values(counts));
@@ -3946,8 +3953,10 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
     tutorialCard: $('tutorialCard'),
     tutorialText: $('tutorialText'),
     particles: $('particles'),
+    clock: $('clock'),
     clockArc: $('clockArc'),
     clockHand: $('clockHand'),
+    clockPhase: $('clockPhase'),
     miniPapers: [$('miniPaper0'), $('miniPaper1')],
     miniPlayerTitle: $('miniPlayerTitle'),
     miniOppTitle: $('miniOppTitle'),
@@ -4238,7 +4247,7 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
   }
 
   function roundNumber() {
-    return Math.min(11, Math.max(1, Math.floor(S.turnNo / 2) + 1));
+    return Math.min(CATS.length, Math.max(1, Math.floor(S.turnNo / 2) + 1));
   }
 
   function setPlayerTag(tag, text) {
@@ -4263,11 +4272,11 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
     if (S.online) {
       const oppTag = document.querySelector('.player-tag--opponent');
       const selfTag = document.querySelector('.player-tag--you');
-      if (oppTag && oppTag.lastChild) oppTag.lastChild.nodeValue = S.online.otherId + ' 区域';
-      if (selfTag && selfTag.lastChild) selfTag.lastChild.nodeValue = S.online.selfId + ' 区域';
+      setPlayerTag(oppTag, S.online.otherId + ' 区域');
+      setPlayerTag(selfTag, S.online.selfId + ' 区域');
     }
-    dom.hudRound.textContent = '第 ' + roundNumber() + ' / 11 回合';
-    dom.footerTurn.textContent = '第 ' + roundNumber() + ' / 11 回合';
+    dom.hudRound.textContent = '第 ' + roundNumber() + ' / ' + CATS.length + ' 回合';
+    dom.footerTurn.textContent = '第 ' + roundNumber() + ' / ' + CATS.length + ' 回合';
     let phaseText = PHASE_LABEL[S.phase] || '等待开局';
     if (S.phase === 'intro') phaseText = S.active === 0 ? 'A的回合' : 'B回合';
     if (S.phase === 'coin') phaseText = '投币中';
@@ -4292,7 +4301,7 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
       const v = p.card[c.key];
       return `<span class="mini-paper-row${v == null ? '' : ' is-filled'}"><span>${c.label}</span><b>${v == null ? '·' : v}</b></span>`;
     }).join('');
-    list.innerHTML = rows + `<span class="mini-paper-row mini-paper-row--total"><span>总和</span><b>${p.total}</b></span>`;
+    list.innerHTML = rows + `<span class="mini-paper-row mini-paper-row--total"><span>得分</span><b>${p.total}</b></span>`;
     const btn = dom.miniPapers[i];
     if (btn) btn.classList.toggle('is-active-paper', S.phase !== 'idle' && S.active === i);
   }
@@ -4327,6 +4336,17 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
     const fraction = clockOn && clockDuration ? Math.min(1, clockRemaining / 60000) : 0;
     dom.clockArc.style.strokeDashoffset = String(CLOCK_C * (1 - fraction));
     dom.clockArc.classList.toggle('is-urgent', t.active && clockRemaining <= 10000);
+    if (dom.clock) dom.clock.classList.toggle('is-urgent', t.active && clockRemaining <= 10000);
+    if (dom.clockPhase) {
+      let phaseLabel = '回合计时';
+      if (frozen) phaseLabel = '本回合';
+      else if (t.active) {
+        if (S.phase === 'fix') phaseLabel = '固定计时';
+        else if (S.phase === 'adjust' || S.phase === 'adjustWait') phaseLabel = '暗调计时';
+        else if (S.phase === 'score') phaseLabel = '计分计时';
+      }
+      dom.clockPhase.textContent = phaseLabel;
+    }
     const handSeconds = clockOn ? Math.max(0, Math.min(60, clockRemaining / 1000)) : 0;
     dom.clockHand.style.transform = 'rotate(' + ((handSeconds / 60) * 360) + 'deg)';
     setMiniClock(dom.diceTimer, clockRemaining, clockDuration, clockOn && dom.diceOverlay.classList.contains('is-open'));
@@ -4616,7 +4636,7 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
     const selected = isScoring ? S.scoreKey : null;
     const scrollTop = dom.paperBody.scrollTop;
     const rows = CATS.map(c => paperRowHTML(c, p.card, { interactive, dice, selected, allowed })).join('');
-    dom.paperBody.innerHTML = rows + `<div class="paper-row paper-row--total"><div class="cat-name">总和</div><div class="cat-desc">当前已填栏目的合计，不是可填栏目</div><div class="cat-score">${p.total}</div></div>`;
+    dom.paperBody.innerHTML = rows + `<div class="paper-row paper-row--total"><div class="cat-name">得分</div><div class="cat-desc">当前已填栏目的合计，不是可填栏目</div><div class="cat-score">${p.total}</div></div>`;
     dom.paperBody.scrollTop = scrollTop;
 
     dom.paperKicker.textContent = isScoring ? 'CHOOSE A CATEGORY' : 'SCORE SHEET';
@@ -5748,7 +5768,7 @@ button:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3p
     S.active = 0;
     const lead = S.players[1].total - S.players[0].total;
     dom.jumpTitle.textContent = '时间快进';
-    dom.jumpText.textContent = 'B的计分纸已全部填完，A只差一个「4条」。此时B总和 ' + S.players[1].total + '，A ' + S.players[0].total + '，B领先 ' + lead + ' 分。';
+    dom.jumpText.textContent = 'B的计分纸已全部填完，A只差一个「4条」。此时B得分 ' + S.players[1].total + '，A ' + S.players[0].total + '，B领先 ' + lead + ' 分。';
     openOverlay(dom.jumpOverlay);
     setTutorial('时间快进到最后一回合：A只差【4条】。B领先 ' + lead + ' 分，填出 4 条就能反超。');
     later(2400, () => {
