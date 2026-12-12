@@ -142,8 +142,10 @@
     tutorialCard: $('tutorialCard'),
     tutorialText: $('tutorialText'),
     particles: $('particles'),
+    clock: $('clock'),
     clockArc: $('clockArc'),
     clockHand: $('clockHand'),
+    clockPhase: $('clockPhase'),
     miniPapers: [$('miniPaper0'), $('miniPaper1')],
     miniPlayerTitle: $('miniPlayerTitle'),
     miniOppTitle: $('miniOppTitle'),
@@ -434,7 +436,7 @@
   }
 
   function roundNumber() {
-    return Math.min(11, Math.max(1, Math.floor(S.turnNo / 2) + 1));
+    return Math.min(CATS.length, Math.max(1, Math.floor(S.turnNo / 2) + 1));
   }
 
   function setPlayerTag(tag, text) {
@@ -459,11 +461,11 @@
     if (S.online) {
       const oppTag = document.querySelector('.player-tag--opponent');
       const selfTag = document.querySelector('.player-tag--you');
-      if (oppTag && oppTag.lastChild) oppTag.lastChild.nodeValue = S.online.otherId + ' 区域';
-      if (selfTag && selfTag.lastChild) selfTag.lastChild.nodeValue = S.online.selfId + ' 区域';
+      setPlayerTag(oppTag, S.online.otherId + ' 区域');
+      setPlayerTag(selfTag, S.online.selfId + ' 区域');
     }
-    dom.hudRound.textContent = '第 ' + roundNumber() + ' / 11 回合';
-    dom.footerTurn.textContent = '第 ' + roundNumber() + ' / 11 回合';
+    dom.hudRound.textContent = '第 ' + roundNumber() + ' / ' + CATS.length + ' 回合';
+    dom.footerTurn.textContent = '第 ' + roundNumber() + ' / ' + CATS.length + ' 回合';
     let phaseText = PHASE_LABEL[S.phase] || '等待开局';
     if (S.phase === 'intro') phaseText = S.active === 0 ? 'A的回合' : 'B回合';
     if (S.phase === 'coin') phaseText = '投币中';
@@ -488,7 +490,7 @@
       const v = p.card[c.key];
       return `<span class="mini-paper-row${v == null ? '' : ' is-filled'}"><span>${c.label}</span><b>${v == null ? '·' : v}</b></span>`;
     }).join('');
-    list.innerHTML = rows + `<span class="mini-paper-row mini-paper-row--total"><span>总和</span><b>${p.total}</b></span>`;
+    list.innerHTML = rows + `<span class="mini-paper-row mini-paper-row--total"><span>得分</span><b>${p.total}</b></span>`;
     const btn = dom.miniPapers[i];
     if (btn) btn.classList.toggle('is-active-paper', S.phase !== 'idle' && S.active === i);
   }
@@ -523,6 +525,17 @@
     const fraction = clockOn && clockDuration ? Math.min(1, clockRemaining / 60000) : 0;
     dom.clockArc.style.strokeDashoffset = String(CLOCK_C * (1 - fraction));
     dom.clockArc.classList.toggle('is-urgent', t.active && clockRemaining <= 10000);
+    if (dom.clock) dom.clock.classList.toggle('is-urgent', t.active && clockRemaining <= 10000);
+    if (dom.clockPhase) {
+      let phaseLabel = '回合计时';
+      if (frozen) phaseLabel = '本回合';
+      else if (t.active) {
+        if (S.phase === 'fix') phaseLabel = '固定计时';
+        else if (S.phase === 'adjust' || S.phase === 'adjustWait') phaseLabel = '暗调计时';
+        else if (S.phase === 'score') phaseLabel = '计分计时';
+      }
+      dom.clockPhase.textContent = phaseLabel;
+    }
     const handSeconds = clockOn ? Math.max(0, Math.min(60, clockRemaining / 1000)) : 0;
     dom.clockHand.style.transform = 'rotate(' + ((handSeconds / 60) * 360) + 'deg)';
     setMiniClock(dom.diceTimer, clockRemaining, clockDuration, clockOn && dom.diceOverlay.classList.contains('is-open'));
@@ -812,7 +825,7 @@
     const selected = isScoring ? S.scoreKey : null;
     const scrollTop = dom.paperBody.scrollTop;
     const rows = CATS.map(c => paperRowHTML(c, p.card, { interactive, dice, selected, allowed })).join('');
-    dom.paperBody.innerHTML = rows + `<div class="paper-row paper-row--total"><div class="cat-name">总和</div><div class="cat-desc">当前已填栏目的合计，不是可填栏目</div><div class="cat-score">${p.total}</div></div>`;
+    dom.paperBody.innerHTML = rows + `<div class="paper-row paper-row--total"><div class="cat-name">得分</div><div class="cat-desc">当前已填栏目的合计，不是可填栏目</div><div class="cat-score">${p.total}</div></div>`;
     dom.paperBody.scrollTop = scrollTop;
 
     dom.paperKicker.textContent = isScoring ? 'CHOOSE A CATEGORY' : 'SCORE SHEET';
@@ -1944,7 +1957,7 @@
     S.active = 0;
     const lead = S.players[1].total - S.players[0].total;
     dom.jumpTitle.textContent = '时间快进';
-    dom.jumpText.textContent = 'B的计分纸已全部填完，A只差一个「4条」。此时B总和 ' + S.players[1].total + '，A ' + S.players[0].total + '，B领先 ' + lead + ' 分。';
+    dom.jumpText.textContent = 'B的计分纸已全部填完，A只差一个「4条」。此时B得分 ' + S.players[1].total + '，A ' + S.players[0].total + '，B领先 ' + lead + ' 分。';
     openOverlay(dom.jumpOverlay);
     setTutorial('时间快进到最后一回合：A只差【4条】。B领先 ' + lead + ' 分，填出 4 条就能反超。');
     later(2400, () => {
