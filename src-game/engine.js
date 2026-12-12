@@ -16,7 +16,8 @@
     { key: 'smallStraight', label: '小顺子', name: '小顺子', kind: 'fixed', value: 20 },
     { key: 'largeStraight', label: '大顺子', name: '大顺子', kind: 'fixed', value: 30 },
     { key: 'four', label: '4条', name: '4条', kind: 'fixed', value: 20 },
-    { key: 'five', label: '5条', name: '5条', kind: 'fixed', value: 30 }
+    { key: 'five', label: '5条', name: '5条', kind: 'fixed', value: 30 },
+    { key: 'total', label: '总和', name: '总和', kind: 'sum' }
   ];
 
   const CATEGORY_BY_KEY = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
@@ -32,7 +33,8 @@
     smallStraight: '小顺子栏：最终骰面中能找出四颗连续点数时，得 20 分；6 与 1 视为连续。',
     largeStraight: '大顺子栏：最终骰面为五颗连续点数时，得 30 分；6 与 1 视为连续。',
     four: '4条栏：最终骰面中至少有四颗相同点数时，得 20 分。',
-    five: '5条栏：最终骰面五颗点数全部相同时，得 30 分。'
+    five: '5条栏：最终骰面五颗点数全部相同时，得 30 分。',
+    total: '总和栏：得分为最终五颗骰子的点数总和。'
   };
 
   function emptyCard() {
@@ -86,6 +88,7 @@
     if (!dice || dice.length !== 5) return 0;
     const cat = CATEGORY_BY_KEY[key];
     if (!cat) return 0;
+    if (key === 'total') return dice.reduce((sum, d) => sum + d, 0);
     if (cat.kind === 'number') return dice.filter(d => d === cat.face).length * cat.face;
     const counts = countsOf(dice);
     const max = Math.max(...Object.values(counts));
