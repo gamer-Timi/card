@@ -83,7 +83,7 @@
         <div class="rules-scroll">
           <section class="rules-block">
             <h3>一、目标</h3>
-            <p>双方各有一张十一栏计分纸。十一栏全部填完后，总和更高的一方获胜。总和相同则平局。总和不是可填栏目，而是当前已填栏目的合计，会以不同颜色实时显示在纸张下方。</p>
+            <p>双方各有一张十二栏计分纸。十二栏全部填完后，得分更高的一方获胜。得分相同则平局。得分不是可填栏目，而是当前已填栏目的合计，会以不同颜色实时显示在纸张下方；新增的【总和】才是可填栏目。</p>
           </section>
 
           <section class="rules-block">
@@ -111,13 +111,14 @@
               <div><span>大顺子</span><p>五颗连续点数，得 30；6 与 1 连续</p></div>
               <div><span>4 条</span><p>至少四颗相同，得 20</p></div>
               <div><span>5 条</span><p>五颗全部相同，得 30</p></div>
-              <div><span>总和</span><p>当前已填栏目的合计，用不同颜色标出，不可选择</p></div>
+              <div><span>总和</span><p>五颗骰子点数相加，最高 30</p></div>
+              <div><span>得分</span><p>当前已填栏目的合计，用不同颜色标出，不可选择</p></div>
             </div>
           </section>
 
           <section class="rules-block">
             <h3>四、先后与回合</h3>
-            <p>开局投币决定先后。硬币 A 面为 A 先手，B 面为 B 先手。每方每回合行动一次，双方各填满十一栏后结算。桌上计时器只有一个指针，一圈代表 60 秒；固定阶段 30 秒，暗调阶段 60 秒，计分阶段 30 秒。</p>
+            <p>开局投币决定先后。硬币 A 面为 A 先手，B 面为 B 先手。每方每回合行动一次，双方各填满十二栏后结算。桌上计时器只有一个指针，一圈代表 60 秒；固定阶段 30 秒，暗调阶段 60 秒，计分阶段 30 秒。</p>
           </section>
 
           <section class="rules-block rules-block--note">
@@ -143,7 +144,7 @@
         <span class="hud-score" id="hudOppScore">0</span>
       </div>
       <div class="hud-center">
-        <span class="hud-round" id="hudRound">第 1 / 11 回合</span>
+        <span class="hud-round" id="hudRound">第 1 / 12 回合</span>
         <span class="hud-phase" id="hudPhase">等待开局</span>
       </div>
       <div class="hud-player hud-player--you">
@@ -197,14 +198,14 @@
           </g>
           <path class="clock-feet" d="M38 114 L32 124 M82 114 L88 124" fill="none"></path>
         </svg>
-        <span class="clock-caption">TURN CLOCK</span>
+        <span class="clock-caption" id="clockPhase">回合计时</span>
       </div>
 
       <button class="mini-paper mini-paper--opponent" id="miniPaper1" type="button" aria-label="查看B计分表">
         <span class="mini-paper-pin"></span>
         <span class="mini-paper-title" id="miniOppTitle">B</span>
         <span class="mini-paper-list" id="miniOppList"></span>
-        <span class="mini-paper-total"><em>总和</em><b id="miniOppTotal">0</b></span>
+        <span class="mini-paper-total"><em>得分</em><b id="miniOppTotal">0</b></span>
         <span class="mini-paper-badge">表</span>
       </button>
 
@@ -212,7 +213,7 @@
         <span class="mini-paper-pin"></span>
         <span class="mini-paper-title" id="miniPlayerTitle">A</span>
         <span class="mini-paper-list" id="miniPlayerList"></span>
-        <span class="mini-paper-total"><em>总和</em><b id="miniPlayerTotal">0</b></span>
+        <span class="mini-paper-total"><em>得分</em><b id="miniPlayerTotal">0</b></span>
         <span class="mini-paper-badge">表</span>
       </button>
 
@@ -233,7 +234,7 @@
 
     <footer class="game-footer">
       <button class="ghost-btn ghost-btn--small" id="btnQuit" type="button">退出对局</button>
-      <div class="footer-turn" id="footerTurn">第 1 / 11 回合</div>
+      <div class="footer-turn" id="footerTurn">第 1 / 12 回合</div>
       <div class="footer-hint" id="footerHint">点击纸张查看计分表</div>
     </footer>
   </section>
@@ -294,7 +295,7 @@
         <div class="mini-clock" id="paperTimer"><span>30</span><em>s</em></div>
       </div>
       <div class="paper-totalbar">
-        <span>当前总和</span>
+        <span>当前得分</span>
         <strong id="paperTotal">0</strong>
         <span class="paper-preview" id="paperPreview"></span>
       </div>
